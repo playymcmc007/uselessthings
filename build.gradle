@@ -15,11 +15,8 @@ java {
     }
     manifest {
         attributes([
-                //"MixinConfigs": "uselessthings.mixins.json",
-                "FMLAT": "accesstransformer.cfg",
-                "TweakClass": "org.spongepowered.asm.launch.MixinTweaker",
-                "TweakOrder": 0,
-                "FMLCorePluginContainsFMLMod": "true"
+                "MixinConfigs": "mixins.uselessthings.json",
+                "FMLAT": "accesstransformer.cfg"
         ])
     }
 }
@@ -40,6 +37,30 @@ minecraft {
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             jvmArg '-Xmx8G'
         }
+        data {
+            workingDirectory project.file('run')
+            args '--mod', 'uselessthings', '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+            mods {
+                UselessThings {
+                    source sourceSets.main
+                }
+            }
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            jvmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Dlog4j2.skipJansi=true'
+        }
+        server {
+            workingDirectory project.file('run')
+            args '--nogui'
+            mods {
+                UselessThings {
+                    source sourceSets.main
+                }
+            }
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            jvmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Dlog4j2.skipJansi=true'
+        }
     }
 }
 
@@ -51,18 +72,32 @@ repositories {
             includeGroup "curse.maven"
         }
     }
+    maven {
+        name = "MinecraftForge"
+        url = "https://maven.minecraftforge.net/"
+        content {
+            includeGroup "com.github.glitchfiend"
+        }
+    }
 }
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+    // TerraBlender —— 向原版主世界注入自定义生物群系（1.20.1 线，最新 3.0.1.x）
+    implementation fg.deobf('com.github.glitchfiend:TerraBlender-forge:1.20.1-3.0.1.10')
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     implementation 'org.spongepowered:mixin:0.8.5'
     testAnnotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     annotationProcessor 'net.minecraftforge:eventbus:6.0.3'
+
 }
-//mixin {
-//   config "mixins.uselessthings.json"
- //   add sourceSets.main, "uselessthings.refmap.json"
-//}
+mixin {
+   config "mixins.uselessthings.json"
+    add sourceSets.main, "uselessthings.refmap.json"
+}
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    // 让诊断信息走英文：中文 locale 下的 javac 消息在控制台会显示成乱码
+    options.fork = true
+    options.forkOptions.jvmArgs += ['-Duser.language=en', '-Duser.country=US']
+    options.compilerArgs += ['-Xlint:-deprecation', '-Xlint:-removal']
 }

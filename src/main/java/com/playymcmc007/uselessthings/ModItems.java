@@ -2,6 +2,7 @@ package com.playymcmc007.uselessthings;
 
 import com.playymcmc007.uselessthings.block.ExperienceStackedBlock;
 import com.playymcmc007.uselessthings.block.SuperChunkBlock;
+import com.playymcmc007.uselessthings.entity.ModEntities;
 import com.playymcmc007.uselessthings.item.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.LevelEntityGetterAdapter;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -169,6 +171,11 @@ public class ModItems {
             () -> new ExperienceStackedStaffItem(new Item.Properties().stacksTo(1).durability(100)));
     public static final RegistryObject<Item> TOUCH_OF_ZERO = ITEMS.register("touch_of_zero",
             TouchOfZeroItem::new);
+
+    public static final RegistryObject<ForgeSpawnEggItem> DEEPSEEK_SPAWN_EGG = ITEMS.register("deepseek_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.DEEPSEEK, 0x262C5C, 0x4A9AD8,
+                    new Item.Properties()));
+
     public static void register() {
         ITEMS.register(FMLJavaModLoadingContext.get().getModEventBus());
     }
@@ -213,6 +220,9 @@ public class ModItems {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS){
             event.accept(ILLUSION_PETAL.get());
             event.accept(SUPER_BONE_MEAL.get());
+        }
+        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS){
+            event.accept(DEEPSEEK_SPAWN_EGG.get());
         }
     }
 }

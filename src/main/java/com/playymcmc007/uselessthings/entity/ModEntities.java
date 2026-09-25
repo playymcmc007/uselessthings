@@ -19,6 +19,13 @@ public class ModEntities {
                             .sized(0.8f, 1.5f)
                             .build(new ResourceLocation(UselessThings.MODID, "test_entity").toString()));
 
+    public static final RegistryObject<EntityType<DeepSeekEntity>> DEEPSEEK =
+            ENTITY_TYPES.register("deepseek",
+                    () -> EntityType.Builder.of(DeepSeekEntity::new, MobCategory.CREATURE)
+                            .sized(1.15f, 1.78f)
+                            .clientTrackingRange(10)
+                            .build(new ResourceLocation(UselessThings.MODID, "deepseek").toString()));
+
     public static void register(IEventBus bus) {
         ENTITY_TYPES.register(bus);
     }

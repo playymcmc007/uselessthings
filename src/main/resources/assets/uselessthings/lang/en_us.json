@@ -1,0 +1,12 @@
+{
+  "entity.uselessthings.deepseek": "DeepSeek",
+  "item.uselessthings.deepseek_spawn_egg": "DeepSeek Spawn Egg",
+  "generator.uselessthings.dual_seed": "Dual-Seed",
+  "uselessthings.dualseed.title": "Customize Dual Seeds",
+  "uselessthings.dualseed.preset_warning": "Note: This world type is extremely unstable. Use with caution!",
+  "uselessthings.dualseed.subtitle": "Optional: Seed A defaults to the vanilla seed field, Seed B is rolled once and remembered",
+  "uselessthings.dualseed.seed_a": "Seed A (blank = vanilla seed)",
+  "uselessthings.dualseed.seed_b": "Seed B (blank = roll once, then remembered)",
+  "uselessthings.dualseed.seed_a_hint": "blank = vanilla seed",
+  "uselessthings.dualseed.seed_b_hint": "blank = roll once, then remembered"
+}

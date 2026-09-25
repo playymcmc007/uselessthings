@@ -33,6 +33,8 @@
   "item.uselessthings.experience_stacked_block": "经验堆",
   "item.uselessthings.experience_stacked_staff": "经验堆之杖",
   "item.uselessthings.touch_of_zero" : "归零之触",
+  "item.uselessthings.deepseek_spawn_egg": "DeepSeek 刷怪蛋",
+  "entity.uselessthings.deepseek": "DeepSeek",
   "fluid.uselessthings.rainbow_flood": "虹水",
   "effect.uselessthings.chaos": "混沌",
   "effect.uselessthings.super_laser": "超级激光",
@@ -54,5 +56,12 @@
   "tooltip.uselessthings.time_reverse.line3": "将时间逆转吧！",
   "key.category.uselessthings": "没用的东西",
   "key.uselessthings.laser": "激光",
-  "generator.uselessthings.test_world": "Test World"
+  "generator.uselessthings.dual_seed": "双重种子",
+  "uselessthings.dualseed.title": "自定义双种子",
+  "uselessthings.dualseed.preset_warning": "注意：此世界类型极度不稳定，请谨慎使用！",
+  "uselessthings.dualseed.subtitle": "不填也能直接开世界：种子 A 取原版种子框的值，种子 B 随机一个并记在存档里",
+  "uselessthings.dualseed.seed_a": "种子 A（留空 = 用原版种子）",
+  "uselessthings.dualseed.seed_b": "种子 B（留空 = 随机并记住）",
+  "uselessthings.dualseed.seed_a_hint": "留空 = 用原版种子",
+  "uselessthings.dualseed.seed_b_hint": "留空 = 随机并记住"
 }

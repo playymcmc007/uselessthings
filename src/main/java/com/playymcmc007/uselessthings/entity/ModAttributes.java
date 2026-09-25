@@ -15,5 +15,6 @@ public class ModAttributes {
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         // 将 TestEntity 的属性注册到对应的实体类型
         event.put(ModEntities.TEST_ENTITY.get(), TestEntity.createAttributes().build());
+        event.put(ModEntities.DEEPSEEK.get(), DeepSeekEntity.createAttributes().build());
     }
 }

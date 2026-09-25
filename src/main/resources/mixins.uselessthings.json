@@ -5,11 +5,16 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "uselessthings.refmap.json",
   "mixins": [
+    "WorldGenRegionMixin",
+    "LocateCommandMixin",
+    "MinecraftServerAccess"
+  ],
+  "client": [
     "SoundBufferMixin",
     "NativeImageMixin",
-    "TextureAtlasMixin"
+    "TextureAtlasMixin",
+    "CreateWorldScreenMixin"
   ],
-  "client": [],
   "server": [],
   "injectors": {
     "defaultRequire": 1

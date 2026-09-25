@@ -39,9 +39,6 @@ public class ModDimensions {
             ResourceKey.create(Registries.DIMENSION,
                     new ResourceLocation(UselessThings.MODID, "no_stone_dimension"));
 
-    /**
-     * 注册维度类型
-     */
     public static void bootstrapDimensionType(BootstapContext<DimensionType> context) {
         context.register(NO_STONE_DIM_TYPE, new DimensionType(
                 OptionalLong.empty(), // fixedTime - 不固定时间
@@ -67,9 +64,6 @@ public class ModDimensions {
         ));
     }
 
-    /**
-     * 注册维度
-     */
     public static void bootstrapDimension(BootstapContext<LevelStem> context) {
         HolderGetter<Biome> biomeRegistry = context.lookup(Registries.BIOME);
         HolderGetter<NoiseGeneratorSettings> noiseSettingsRegistry = context.lookup(Registries.NOISE_SETTINGS);

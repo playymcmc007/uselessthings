@@ -1,0 +1,53 @@
+{
+  "type": "minecraft:canyon",
+  "config": {
+    "lava_level": {
+      "above_bottom": 8
+    },
+    "probability": 0.4,
+    "replaceable": "#minecraft:overworld_carver_replaceables",
+    "shape": {
+      "distance_factor": {
+        "type": "minecraft:uniform",
+        "value": {
+          "max_exclusive": 1.0,
+          "min_inclusive": 0.8
+        }
+      },
+      "horizontal_radius_factor": {
+        "type": "minecraft:uniform",
+        "value": {
+          "max_exclusive": 3.0,
+          "min_inclusive": 1.6
+        }
+      },
+      "thickness": {
+        "type": "minecraft:uniform",
+        "value": {
+          "max_exclusive": 2.5,
+          "min_inclusive": 1.0
+        }
+      },
+      "vertical_radius_center_factor": 0.2,
+      "vertical_radius_default_factor": 1.0,
+      "width_smoothness": 4
+    },
+    "vertical_rotation": {
+      "type": "minecraft:uniform",
+      "value": {
+        "max_exclusive": 0.12,
+        "min_inclusive": -0.12
+      }
+    },
+    "y": {
+      "type": "minecraft:uniform",
+      "max_inclusive": {
+        "absolute": 72
+      },
+      "min_inclusive": {
+        "absolute": 20
+      }
+    },
+    "yScale": 1.4
+  }
+}

@@ -8,5 +8,20 @@
     "sounds": [
       "uselessthings:super_laser"
     ]
+  },
+  "deepseek_idle": {
+    "sounds": [
+      "uselessthings:deepseek_idle"
+    ]
+  },
+  "deepseek_hurt": {
+    "sounds": [
+      "uselessthings:deepseek_hurt"
+    ]
+  },
+  "deepseek_death": {
+    "sounds": [
+      "uselessthings:deepseek_death"
+    ]
   }
 }

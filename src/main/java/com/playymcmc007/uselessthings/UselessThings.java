@@ -9,6 +9,10 @@ import com.playymcmc007.uselessthings.network.LaserNetwork;
 import com.playymcmc007.uselessthings.network.TeleportPacket;
 import com.playymcmc007.uselessthings.world.ModWorldTypes;
 import com.playymcmc007.uselessthings.world.StructureGenerator;
+import com.playymcmc007.uselessthings.world.biome.ModWorldGenBootstrap;
+import com.playymcmc007.uselessthings.world.dualseed.DualSeedCommand;
+import com.playymcmc007.uselessthings.world.dualseed.DualSeedStates;
+import com.playymcmc007.uselessthings.world.dualseed.ModChunkGenerators;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -19,8 +23,10 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -53,14 +59,21 @@ public class UselessThings {
         ModEffects.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModPotions.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModEntities.register(modEventBus);
+        com.playymcmc007.uselessthings.sound.ModSounds.register(modEventBus);
         ModWorldTypes.register(modEventBus);
         ModFeatures.register(modEventBus);
+        ModChunkGenerators.register(modEventBus);
         LaserNetwork.register();
+        forgeEventBus.addListener(EventPriority.LOWEST, DualSeedCommand::onRegisterCommands);
         modEventBus.addListener(this::commonSetup);
         forgeEventBus.register(this);
         ModEventHandlers.register();
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            registerClientHandlers();
+        }
+    }
 
-        // 客户端特效事件
+    private static void registerClientHandlers() {
         MinecraftForge.EVENT_BUS.register(VoidCrownEffectHandler.class);
         MinecraftForge.EVENT_BUS.register(DynamicLightManager.class);
         MinecraftForge.EVENT_BUS.register(VoidCrownLaserDamage.class);
@@ -69,17 +82,17 @@ public class UselessThings {
         MinecraftForge.EVENT_BUS.register(VoidCrownDeathExplosion.class);
         MinecraftForge.EVENT_BUS.register(VoidCrownProjectileShield.class);
         MinecraftForge.EVENT_BUS.register(VoidCrownWings.class);
-        if (FMLEnvironment.dist == Dist.CLIENT) {
-            FMLJavaModLoadingContext.get().getModEventBus().addListener(this::registerBlockColors);
-        }
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(UselessThings::registerBlockColors);
     }
+
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            // 注册网络包
             TeleportPacket.register();
+            ModWorldGenBootstrap.registerBiomes();
         });
     }
-    private void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+
+    private static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register(
                 (state, level, pos, tintIndex) -> {
                     if (state.getBlock() instanceof ArchitecturalGreeneryBlock) {
@@ -92,18 +105,26 @@ public class UselessThings {
                 ModBlocks.ARCHITECTURAL_GREENERY.get()
         );
     }
+
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         if (event.getServer().overworld() instanceof ServerLevel serverLevel) {
             StructureGenerator.preloadTemplates(serverLevel);//不能删，删了无法生成建筑
         }
     }
+
+    @SubscribeEvent
+    public void onServerAboutToStart(ServerAboutToStartEvent event) {
+        DualSeedStates.onServerAboutToStart(event);
+    }
+
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
         SuperChunkBlock.shutdown();
+        DualSeedStates.clear();
     }
+
     private void registerDataPackEntries(DataPackRegistryEvent.NewRegistry event) {
-        // 注册维度类型和维度的数据包注册表
         event.dataPackRegistry(Registries.DIMENSION_TYPE, DimensionType.DIRECT_CODEC);
         event.dataPackRegistry(Registries.LEVEL_STEM, LevelStem.CODEC);
         LOGGER.info("Registered dimension data pack registries");

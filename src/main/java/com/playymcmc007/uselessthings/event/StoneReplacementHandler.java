@@ -86,9 +86,6 @@ public class StoneReplacementHandler {
         }
     }
 
-    /**
-     * 将区块中的所有石头变成泥土
-     */
     private static void replaceAllStoneWithDirt(ChunkAccess chunk) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int minY = chunk.getMinBuildHeight();
