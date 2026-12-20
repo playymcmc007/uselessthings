@@ -56,8 +56,10 @@ public class EasterEggHandler {
                 isUpsideDown = !isUpsideDown;
                 alphabetIndex = 0;
                 applyState();
-                mc.gui.getChat().addMessage(Component.literal(
-                        isUpsideDown ? "§c[!] 混乱模式已激活！" : "§a[!] 模式已停用！"
+                mc.gui.getChat().addMessage(Component.translatable(
+                        isUpsideDown
+                                ? "message.uselessthings.easter_egg.mode_on"
+                                : "message.uselessthings.easter_egg.mode_off"
                 ));
             }
         } else {

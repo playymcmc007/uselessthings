@@ -1,0 +1,8 @@
+{
+  "credit": "Giant pelican on a bicycle - slice 1,3,4",
+  "textures": {
+    "0": "uselessthings:block/pelican_bicycle",
+    "particle": "uselessthings:block/pelican_bicycle_particle"
+  },
+  "elements": []
+}

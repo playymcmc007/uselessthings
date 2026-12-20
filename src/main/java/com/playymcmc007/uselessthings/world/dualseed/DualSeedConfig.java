@@ -1,6 +1,7 @@
 package com.playymcmc007.uselessthings.world.dualseed;
 
 import com.playymcmc007.uselessthings.UselessThings;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 
 import javax.annotation.Nullable;
@@ -15,6 +16,17 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class DualSeedConfig {
 
     private DualSeedConfig() {
+    }
+
+    /**
+     * 取某个种子来源标签在当前语言下的纯文本。
+     * <p>
+     * 这里刻意要求传入<b>完整 key</b>而不是短名再拼前缀：
+     * 拼出来的 key 无法被静态扫描（tools/_check_lang_keys.py），
+     * 漏一个 key 就会在游戏里显示成裸 key 名。
+     */
+    private static String tr(String fullKey) {
+        return Component.translatable(fullKey).getString();
     }
 
     public static final String FILE_NAME = "config/uselessthings-dualseed.txt";
@@ -134,26 +146,26 @@ public final class DualSeedConfig {
         String sourceA;
         if (fixedSeedA != null) {
             a = fixedSeedA;
-            sourceA = "已固定到存档";
+            sourceA = tr("message.uselessthings.dualseed.source_fixed");
         } else if (!aText.isEmpty()) {
             a = parse(aText, levelSeed, "seed_a", random);
-            sourceA = "配置文件 seed_a";
+            sourceA = tr("message.uselessthings.dualseed.source_config_a");
         } else {
             a = levelSeed;
-            sourceA = "level-seed(即原版种子框)";
+            sourceA = tr("message.uselessthings.dualseed.source_level_seed");
         }
 
         long b;
         String sourceB;
         if (fixedSeedB != null) {
             b = fixedSeedB;
-            sourceB = "已固定到存档";
+            sourceB = tr("message.uselessthings.dualseed.source_fixed");
         } else if (!bText.isEmpty()) {
             b = parse(bText, levelSeed, "seed_b", random);
-            sourceB = "配置文件 seed_b";
+            sourceB = tr("message.uselessthings.dualseed.source_config_b");
         } else {
             b = randomSeedB(levelSeed);
-            sourceB = "随机生成并写入存档";
+            sourceB = tr("message.uselessthings.dualseed.source_random");
         }
 
         return SeedPair.of(a, b, sourceA + " / " + sourceB);

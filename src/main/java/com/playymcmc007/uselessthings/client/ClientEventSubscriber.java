@@ -2,6 +2,7 @@ package com.playymcmc007.uselessthings.client;
 
 import com.playymcmc007.uselessthings.UselessThings;
 import com.playymcmc007.uselessthings.client.effect.SuperLaserRenderer;
+import com.playymcmc007.uselessthings.client.model.DeepSeekAdultModel;
 import com.playymcmc007.uselessthings.client.model.DeepSeekModel;
 import com.playymcmc007.uselessthings.client.model.TestModel;
 import com.playymcmc007.uselessthings.client.render.DeepSeekRenderer;
@@ -21,6 +22,7 @@ public class ClientEventSubscriber {
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(TestModel.LAYER_LOCATION, TestModel::createBodyLayer);
         event.registerLayerDefinition(DeepSeekModel.LAYER_LOCATION, DeepSeekModel::createBodyLayer);
+        event.registerLayerDefinition(DeepSeekAdultModel.LAYER_LOCATION, DeepSeekAdultModel::createBodyLayer);
     }
 
     @SubscribeEvent

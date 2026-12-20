@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "uselessthings:citadel",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1648192331,
+    "separation": 20,
+    "spacing": 80,
+    "spread_type": "triangular"
+  }
+}

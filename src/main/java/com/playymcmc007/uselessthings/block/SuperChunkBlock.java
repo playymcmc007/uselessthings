@@ -106,11 +106,14 @@ public class SuperChunkBlock extends Block {
         loadingState.setFuture(future);
         LOADING_STATES.put(pos, loadingState);
 
-        String modeName = directMode ? "直接模式" : "票证模式";
+        // 仅用于服务器日志，玩家看不到，保持英文便于排障
+        String modeName = directMode ? "direct" : "ticket";
         UselessThings.LOGGER.info("SuperChunkBlock started {} at {}", modeName, pos);
 
         broadcastMessage(level, pos,
-                Component.literal("§a[SuperChunk] §f开始" + (directMode ? "§c直接" : "§a票证") + "§f模式加载区块！"));
+                Component.translatable(directMode
+                        ? "block.uselessthings.super_chunk.start_direct"
+                        : "block.uselessthings.super_chunk.start_ticket"));
     }
 
     private static void stopForceLoading(BlockPos pos) {
@@ -122,8 +125,8 @@ public class SuperChunkBlock extends Block {
 
             if (loadingState.getLevel() != null) {
                 broadcastMessage(loadingState.getLevel(), pos,
-                        Component.literal("§c[SuperChunk] §f停止加载区块，共加载了 §e" +
-                                totalLoaded + " §f个区块，最远到达半径 §e" + currentRadius + "§f 格区块"));
+                        Component.translatable("block.uselessthings.super_chunk.stopped",
+                                totalLoaded, currentRadius));
             }
 
             UselessThings.LOGGER.info("SuperChunkBlock stopped force loading at {}, total chunks: {}, max radius: {}",
@@ -134,30 +137,47 @@ public class SuperChunkBlock extends Block {
     private void showLoadingStatus(ServerLevel level, BlockPos pos, Player player) {
         LoadingState state = LOADING_STATES.get(pos);
         if (state != null) {
-            String modeName = state.isDirectMode() ? "§c直接模式" : "§a票证模式";
-            player.sendSystemMessage(Component.literal("§6========== SuperChunk " + modeName + " §6=========="));
-            player.sendSystemMessage(Component.literal("§e当前加载: §a" +
-                    String.format("%-8d", state.getCurrentLoadedChunks()) + " §7个区块"));
-            player.sendSystemMessage(Component.literal("§e总计加载: §b" +
-                    String.format("%-8d", state.getTotalLoadedChunks()) + " §7个区块"));
-            player.sendSystemMessage(Component.literal("§e当前半径: §d" +
-                    String.format("%-8d", state.getCurrentRadius()) + " §7格区块"));
-            player.sendSystemMessage(Component.literal("§e运行时间: §f" + state.getRunningTime()));
-            player.sendSystemMessage(Component.literal("§6========================================"));
+            Component modeName = Component.translatable(state.isDirectMode()
+                    ? "block.uselessthings.super_chunk.mode_direct"
+                    : "block.uselessthings.super_chunk.mode_ticket");
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.status_header", modeName));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.status_current",
+                    String.format("%-8d", state.getCurrentLoadedChunks())));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.status_total",
+                    String.format("%-8d", state.getTotalLoadedChunks())));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.status_radius",
+                    String.format("%-8d", state.getCurrentRadius())));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.status_runtime", state.getRunningTime()));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.status_footer"));
         } else {
-            player.sendSystemMessage(Component.literal("§c这个方块没有在加载区块！"));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.not_loading"));
         }
     }
 
     private void showCurrentRadius(ServerLevel level, BlockPos pos, Player player) {
         LoadingState state = LOADING_STATES.get(pos);
         if (state != null) {
-            player.sendSystemMessage(Component.literal("§6========== 无限加载进度 =========="));
-            player.sendSystemMessage(Component.literal("§e中心坐标: §fX=" + pos.getX() + " Y=" + pos.getY() + " Z=" + pos.getZ()));
-            player.sendSystemMessage(Component.literal("§e中心区块: §f(" + state.getCenterChunk().x + ", " + state.getCenterChunk().z + ")"));
-            player.sendSystemMessage(Component.literal("§e当前半径: §f" + state.getCurrentRadius() + " 格区块"));
-            player.sendSystemMessage(Component.literal("§e已加载区块: §f" + state.getCurrentLoadedChunks() + " 个"));
-            player.sendSystemMessage(Component.literal("§6=================================="));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.progress_header"));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.progress_center",
+                    pos.getX(), pos.getY(), pos.getZ()));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.progress_center_chunk",
+                    state.getCenterChunk().x, state.getCenterChunk().z));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.progress_radius", state.getCurrentRadius()));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.progress_loaded", state.getCurrentLoadedChunks()));
+            player.sendSystemMessage(Component.translatable(
+                    "block.uselessthings.super_chunk.progress_footer"));
         }
     }
 
@@ -333,10 +353,10 @@ public class SuperChunkBlock extends Block {
             if (currentRadius % 10 == 0) {
                 BlockPos pos = state.getPos();
                 broadcastMessage(state.getLevel(), state.getPos(),
-                        Component.literal("§a[SuperChunk] §f已达到半径 §e" + currentRadius +
-                                "§f，已加载 §e" + state.getTotalLoadedChunks() + "§f 个区块"  +
-                                "§f，运行时间 §e" + state.getRunningTime() +
-                                "§f 于 §e[" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + "]"));
+                        Component.translatable("block.uselessthings.super_chunk.milestone",
+                                currentRadius, state.getTotalLoadedChunks(),
+                                state.getRunningTime(),
+                                pos.getX(), pos.getY(), pos.getZ()));
             }
         }
 
@@ -369,10 +389,10 @@ public class SuperChunkBlock extends Block {
         private void broadcastProgress() {
             BlockPos pos = state.getPos();
             broadcastMessage(state.getLevel(), state.getPos(),
-                    Component.literal("§a[SuperChunk] §f已加载 §e" + state.getTotalLoadedChunks() +
-                            "§f 个区块，当前半径 §e" + state.getCurrentRadius() +
-                            "§f，运行时间 §e" + state.getRunningTime() +
-                            "§f 于 §e[" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + "]"));
+                    Component.translatable("block.uselessthings.super_chunk.progress",
+                            state.getTotalLoadedChunks(), state.getCurrentRadius(),
+                            state.getRunningTime(),
+                            pos.getX(), pos.getY(), pos.getZ()));
         }
     }
 

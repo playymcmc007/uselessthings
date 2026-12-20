@@ -232,7 +232,8 @@ public class NitwitSprayerItem extends Item {
         CompoundTag tag = potion.getOrCreateTag();
         tag.putBoolean("Uncraftable", true);
 
-        potion.setHoverName(Component.literal("§6村庄英雄药水 V§r"));
+        potion.setHoverName(Component.translatable(
+                "message.uselessthings.nitwit_sprayer.hero_potion"));
 
         return potion;
     }

@@ -71,7 +71,8 @@ public class ChaosEffect extends MobEffect {
                 }
                 if (entity instanceof Player player) {
                     player.displayClientMessage(
-                            net.minecraft.network.chat.Component.literal("§a幸运降临！获得了所有正面效果！"),
+                            net.minecraft.network.chat.Component.translatable(
+                                    "message.uselessthings.chaos.lucky"),
                             true
                     );
                 }
@@ -83,7 +84,8 @@ public class ChaosEffect extends MobEffect {
                 }
                 if (entity instanceof Player player) {
                     player.displayClientMessage(
-                            net.minecraft.network.chat.Component.literal("§c厄运缠身！获得了所有负面效果！"),
+                            net.minecraft.network.chat.Component.translatable(
+                                    "message.uselessthings.chaos.unlucky"),
                             true
                     );
                 }
@@ -95,7 +97,8 @@ public class ChaosEffect extends MobEffect {
                 }
                 if (entity instanceof Player player) {
                     player.displayClientMessage(
-                            net.minecraft.network.chat.Component.literal("§7平衡之道！获得了所有中性效果！"),
+                            net.minecraft.network.chat.Component.translatable(
+                                    "message.uselessthings.chaos.balanced"),
                             true
                     );
                 }

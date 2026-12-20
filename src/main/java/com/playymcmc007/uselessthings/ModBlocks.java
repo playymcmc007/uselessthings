@@ -57,6 +57,21 @@ public class ModBlocks {
                     .strength(0.5f)
                     .noOcclusion()
             ));
+    public static final RegistryObject<Block> PELICAN_BICYCLE = BLOCKS.register("pelican_bicycle",
+            () -> new PelicanBicycleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .sound(SoundType.WOOD)
+                    .strength(0.6f)
+                    .noOcclusion()));
+
+    /** 九个普通鹈鹕方块合成一个：2×4×5 格、整体放大两倍的巨型版本。 */
+    public static final RegistryObject<Block> GIANT_PELICAN_BICYCLE = BLOCKS.register("giant_pelican_bicycle",
+            () -> new GiantPelicanBicycleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .sound(SoundType.WOOD)
+                    .strength(0.9f)
+                    .noOcclusion()));
+
     public static void initCache() {
         PlantStaffCache.init();
     }

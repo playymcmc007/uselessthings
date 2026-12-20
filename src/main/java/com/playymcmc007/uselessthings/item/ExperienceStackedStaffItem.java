@@ -59,7 +59,9 @@ public class ExperienceStackedStaffItem extends Item {
                     return InteractionResult.SUCCESS;
                 } else {
                     player.displayClientMessage(
-                            net.minecraft.network.chat.Component.literal("§c需要100级经验！当前：" + player.experienceLevel + "级"),
+                            net.minecraft.network.chat.Component.translatable(
+                                    "message.uselessthings.experience_staff.need_level",
+                                    player.experienceLevel),
                             true
                     );
                     return InteractionResult.FAIL;

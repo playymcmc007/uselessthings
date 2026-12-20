@@ -43,6 +43,7 @@ public class ModEventHandlers {
 
     public static void register() {
         MinecraftForge.EVENT_BUS.register(ModEventHandlers.class);
+        com.playymcmc007.uselessthings.curse.CurseManager.register();
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener(ModItems::addItemsToCreativeTab);
     }
@@ -70,7 +71,8 @@ public class ModEventHandlers {
                         // 使用绑定的生物作为目标
                         target = level.getEntity(targetID);
                         if (target == null || !target.isAlive()) {
-                            player.displayClientMessage(Component.literal("绑定的目标不存在或已死亡！"), true);
+                            player.displayClientMessage(Component.translatable(
+                                    "message.uselessthings.hive_poker.target_missing"), true);
                             return;
                         }
                     } else {
@@ -80,8 +82,11 @@ public class ModEventHandlers {
 
                     // 检查目标是否已经在被攻击（统一检查所有实体）
                     if (targetToProcessMap.containsKey(target.getId())) {
-                        String targetName = target == player ? "你" : target.getName().getString();
-                        player.displayClientMessage(Component.literal(targetName + "已经在被蜂群攻击！"), true);
+                        String targetName = target == player
+                                ? Component.translatable("message.uselessthings.hive_poker.you").getString()
+                                : target.getName().getString();
+                        player.displayClientMessage(Component.translatable(
+                                "message.uselessthings.hive_poker.already_attacked", targetName), true);
                         return;
                     }
 
@@ -113,7 +118,9 @@ public class ModEventHandlers {
             if (!level.isClientSide) {
                 // 绑定目标到捅蜂窝棍
                 bindTargetToBeePoker(mainHandItem, target);
-                player.displayClientMessage(Component.literal("已绑定目标: " + target.getName().getString()), true);
+                player.displayClientMessage(Component.translatable(
+                        "message.uselessthings.hive_poker.bound",
+                        target.getName().getString()), true);
 
                 // 消耗命名牌（可选）
                 if (!player.getAbilities().instabuild) {

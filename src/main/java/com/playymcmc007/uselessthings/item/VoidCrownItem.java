@@ -33,7 +33,9 @@ public class VoidCrownItem extends Item {
             tag.putBoolean(TAG_ACTIVE, active);
 
             player.displayClientMessage(
-                    Component.literal(active ? "✦ 虚空之冕 · 觉醒 ✦" : "✦ 虚空之冕 · 沉寂 ✦")
+                    Component.translatable(active
+                                    ? "message.uselessthings.void_crown.awakened"
+                                    : "message.uselessthings.void_crown.dormant")
                             .withStyle(active ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY)
                             .withStyle(ChatFormatting.BOLD),
                     true
@@ -61,16 +63,18 @@ public class VoidCrownItem extends Item {
         boolean active = tag.getBoolean(TAG_ACTIVE);
 
         tooltip.add(Component.literal(""));
-        tooltip.add(Component.literal("✦ ❖ ✦ 虚 空 王 冠 ✦ ❖ ✦")
+        tooltip.add(Component.translatable("tooltip.uselessthings.void_crown.title")
                 .withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD));
         tooltip.add(Component.literal(""));
-        tooltip.add(Component.literal(" 右键切换特效显示")
+        tooltip.add(Component.translatable("tooltip.uselessthings.void_crown.hint_right_click")
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal(""));
-        tooltip.add(Component.literal(active ? "◉ 特效: 开启" : "◎ 特效: 关闭")
+        tooltip.add(Component.translatable(active
+                        ? "tooltip.uselessthings.void_crown.effect_on"
+                        : "tooltip.uselessthings.void_crown.effect_off")
                 .withStyle(active ? ChatFormatting.GREEN : ChatFormatting.RED));
         tooltip.add(Component.literal(""));
-        tooltip.add(Component.literal("\"虚无之中，唯我独尊\"")
+        tooltip.add(Component.translatable("tooltip.uselessthings.void_crown.quote")
                 .withStyle(ChatFormatting.DARK_GRAY).withStyle(ChatFormatting.ITALIC));
 
         super.appendHoverText(stack, level, tooltip, flag);
@@ -80,7 +84,7 @@ public class VoidCrownItem extends Item {
     public Component getName(ItemStack stack) {
         CompoundTag tag = stack.getOrCreateTag();
         if (tag.getBoolean(TAG_ACTIVE)) {
-            return Component.literal("✦ 虚空王冠 ✦")
+            return Component.translatable("tooltip.uselessthings.void_crown.name_awakened")
                     .withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD);
         }
         return super.getName(stack);

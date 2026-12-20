@@ -8,7 +8,7 @@ public final class ModWorldGenBootstrap {
     private ModWorldGenBootstrap() {
     }
 
-    private static final int OVERWORLD_REGION_WEIGHT = 8;
+    private static final int OVERWORLD_REGION_WEIGHT = 2;
 
     public static void registerBiomes() {
         ModBiomes.bootstrap();

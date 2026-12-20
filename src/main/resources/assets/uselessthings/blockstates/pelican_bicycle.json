@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,part=low_front": {
+      "model": "uselessthings:block/pelican_bicycle_low_front"
+    },
+    "facing=north,part=low_mid": {
+      "model": "uselessthings:block/pelican_bicycle_low_mid"
+    },
+    "facing=north,part=low_back": {
+      "model": "uselessthings:block/pelican_bicycle_low_back"
+    },
+    "facing=north,part=high_front": {
+      "model": "uselessthings:block/pelican_bicycle_high_front"
+    },
+    "facing=north,part=high_mid": {
+      "model": "uselessthings:block/pelican_bicycle_high_mid"
+    },
+    "facing=north,part=high_back": {
+      "model": "uselessthings:block/pelican_bicycle_high_back"
+    },
+    "facing=east,part=low_front": {
+      "model": "uselessthings:block/pelican_bicycle_low_front",
+      "y": 90
+    },
+    "facing=east,part=low_mid": {
+      "model": "uselessthings:block/pelican_bicycle_low_mid",
+      "y": 90
+    },
+    "facing=east,part=low_back": {
+      "model": "uselessthings:block/pelican_bicycle_low_back",
+      "y": 90
+    },
+    "facing=east,part=high_front": {
+      "model": "uselessthings:block/pelican_bicycle_high_front",
+      "y": 90
+    },
+    "facing=east,part=high_mid": {
+      "model": "uselessthings:block/pelican_bicycle_high_mid",
+      "y": 90
+    },
+    "facing=east,part=high_back": {
+      "model": "uselessthings:block/pelican_bicycle_high_back",
+      "y": 90
+    },
+    "facing=south,part=low_front": {
+      "model": "uselessthings:block/pelican_bicycle_low_front",
+      "y": 180
+    },
+    "facing=south,part=low_mid": {
+      "model": "uselessthings:block/pelican_bicycle_low_mid",
+      "y": 180
+    },
+    "facing=south,part=low_back": {
+      "model": "uselessthings:block/pelican_bicycle_low_back",
+      "y": 180
+    },
+    "facing=south,part=high_front": {
+      "model": "uselessthings:block/pelican_bicycle_high_front",
+      "y": 180
+    },
+    "facing=south,part=high_mid": {
+      "model": "uselessthings:block/pelican_bicycle_high_mid",
+      "y": 180
+    },
+    "facing=south,part=high_back": {
+      "model": "uselessthings:block/pelican_bicycle_high_back",
+      "y": 180
+    },
+    "facing=west,part=low_front": {
+      "model": "uselessthings:block/pelican_bicycle_low_front",
+      "y": 270
+    },
+    "facing=west,part=low_mid": {
+      "model": "uselessthings:block/pelican_bicycle_low_mid",
+      "y": 270
+    },
+    "facing=west,part=low_back": {
+      "model": "uselessthings:block/pelican_bicycle_low_back",
+      "y": 270
+    },
+    "facing=west,part=high_front": {
+      "model": "uselessthings:block/pelican_bicycle_high_front",
+      "y": 270
+    },
+    "facing=west,part=high_mid": {
+      "model": "uselessthings:block/pelican_bicycle_high_mid",
+      "y": 270
+    },
+    "facing=west,part=high_back": {
+      "model": "uselessthings:block/pelican_bicycle_high_back",
+      "y": 270
+    }
+  }
+}

@@ -52,7 +52,8 @@ public class TouchOfZeroItem extends Item {
 
             if (hasUltimateSkeletonsEntity(serverLevel, chunkBox)) {
                 // 自定义断开消息
-                Component reason = Component.literal("杀不死我还躲不起吗？");
+                Component reason = Component.translatable(
+                        "message.uselessthings.touch_of_zero.skeleton_guard");
                 // 向所有玩家发送系统消息（可选）
                 serverLevel.getServer().getPlayerList().broadcastSystemMessage(reason, false);
 
@@ -72,13 +73,15 @@ public class TouchOfZeroItem extends Item {
             entities.removeIf(e -> e instanceof Player);
 
             if (entities.isEmpty()) {
-                player.displayClientMessage(Component.literal("你触碰到了虚空，但此处空无一物"), true);
+                player.displayClientMessage(Component.translatable(
+                        "message.uselessthings.touch_of_zero.empty"), true);
             } else {
                 int erased = 0;
                 for (Entity entity : entities) {
                     if (tryEraseEntity(serverLevel, entity)) erased++;
                 }
-                player.displayClientMessage(Component.literal("归零之触轻抚区块，" + erased + " 个存在归于虚无"), true);
+                player.displayClientMessage(Component.translatable(
+                        "message.uselessthings.touch_of_zero.erased", erased), true);
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());

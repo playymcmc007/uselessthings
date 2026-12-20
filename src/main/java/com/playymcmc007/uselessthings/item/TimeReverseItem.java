@@ -41,7 +41,8 @@ public class TimeReverseItem extends Item {
             player.displayClientMessage(
                     Component.translatable("message.uselessthings.time_reverse.success")
                             .withStyle(ChatFormatting.AQUA)
-                            .append(Component.literal(" " + currentTime + " → " + newTime + " ticks")
+                            .append(Component.translatable("message.uselessthings.time_reverse.ticks",
+                                            currentTime, newTime)
                                     .withStyle(ChatFormatting.GOLD)),
                     false
             );

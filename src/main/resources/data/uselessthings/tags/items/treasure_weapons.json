@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:netherite_sword",
+    "minecraft:diamond_sword",
+    "minecraft:netherite_axe",
+    "minecraft:diamond_axe",
+    "minecraft:trident",
+    "minecraft:bow",
+    "minecraft:crossbow"
+  ]
+}

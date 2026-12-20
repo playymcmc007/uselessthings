@@ -74,11 +74,14 @@ final class DualSeedBiomeScan {
             previous.cancelled = true;
         }
 
-        source.sendSuccess(() -> Component.literal(String.format(
-                        "开始搜索群系 %s（半径 %d 区块 ≈ %d 格，%s 组）—— 在后台进行，不会卡住服务器；"
-                                + "再次执行本命令可取消。%s",
+        source.sendSuccess(() -> Component.translatable(
+                        "message.uselessthings.dualseed.biome_start",
                         biomeId, radius, radius * 16, groupLabel(groupA),
-                        previous != null ? "（已取消上一个搜索）" : ""))
+                        previous != null
+                                ? Component.translatable(
+                                        "message.uselessthings.dualseed.biome_previous_cancelled")
+                                        .getString()
+                                : "")
                 .withStyle(ChatFormatting.GRAY), false);
 
         try {
@@ -92,7 +95,8 @@ final class DualSeedBiomeScan {
         } catch (RejectedExecutionException e) {
             RUNNING.remove(playerId, job);
             UselessThings.LOGGER.warn("[DualSeed] 群系搜索线程不可用：{}", e.toString());
-            source.sendFailure(Component.literal("搜索未能启动（后台线程不可用）"));
+            source.sendFailure(Component.translatable(
+                    "message.uselessthings.dualseed.biome_scan_unavailable"));
         }
     }
 
@@ -104,7 +108,10 @@ final class DualSeedBiomeScan {
     }
 
     private static String groupLabel(@Nullable Boolean groupA) {
-        return groupA == null ? "A 与 B" : (groupA ? "A" : "B");
+        if (groupA == null) {
+            return Component.translatable("message.uselessthings.dualseed.group_both").getString();
+        }
+        return groupA ? "A" : "B";
     }
 
     private static final class Column implements DensityFunction.FunctionContext {
@@ -189,7 +196,8 @@ final class DualSeedBiomeScan {
                 }
             } catch (Throwable t) {
                 UselessThings.LOGGER.error("[DualSeed] 群系搜索异常", t);
-                this.post(() -> this.source.sendFailure(Component.literal("群系搜索失败：" + t)));
+                this.post(() -> this.source.sendFailure(Component.translatable(
+                    "message.uselessthings.dualseed.biome_failed", String.valueOf(t))));
                 return;
             }
 
@@ -198,11 +206,13 @@ final class DualSeedBiomeScan {
             }
 
             long elapsed = System.currentTimeMillis() - startedAt;
+            // note 现在存的是语言 key，写日志前要翻成当前语言的文本
             String hitText = result.best == null
-                    ? "无"
+                    ? Component.translatable("message.uselessthings.dualseed.note_none").getString()
                     : String.format("[%d, %d, %d] %s",
                     result.best.pos().getX(), result.best.pos().getY(),
-                    result.best.pos().getZ(), result.best.note());
+                    result.best.pos().getZ(),
+                    Component.translatable(result.best.note()).getString());
             UselessThings.LOGGER.info(
                     "[DualSeed] 群系 {} 后台搜索结束：采样 {} 个网格点，覆盖到第 {} / {} 圈（半径 {} 区块），耗时 {} ms，命中点={}",
                     this.biomeId, scanned, this.lastRing, this.lastTotalRings, this.radius, elapsed,
@@ -287,16 +297,18 @@ final class DualSeedBiomeScan {
                 int surfaceY = Mth.clamp(this.climateSurfaceY(state, x, z), minY, maxY);
                 if (matches(state, x, surfaceY, z)) {
                     out.offer(this.origin, new DualSeedCommand.Hit(
-                            new BlockPos(x, surfaceY, z), null, "地表采样", chunkPos));
+                            new BlockPos(x, surfaceY, z), null,
+                            "message.uselessthings.dualseed.sample_surface", chunkPos));
                     return true;
                 }
                 return descend(state, x, z, surfaceY - VERTICAL_STEP, minY, MAX_VERTICAL_PROBES,
-                        "地下采样", chunkPos, out);
+                        "message.uselessthings.dualseed.sample_underground", chunkPos, out);
             }
 
             int span = Math.max(1, maxY - minY);
             int top = minY + span / LADDER_DIVISOR;
-            return descend(state, x, z, top, minY, LADDER_PROBES, "高度采样", chunkPos, out);
+            return descend(state, x, z, top, minY, LADDER_PROBES,
+                    "message.uselessthings.dualseed.sample_altitude", chunkPos, out);
         }
 
         private boolean descend(RandomState state, int x, int z, int fromY, int minY, int maxProbes,
@@ -356,31 +368,32 @@ final class DualSeedBiomeScan {
                             int totalRings, boolean timedOut, long elapsed) {
             if (result.best == null) {
                 String covered = reachedRing >= 0 && reachedRing < totalRings
-                        ? String.format("（已采样 %d 个网格点，只覆盖到第 %d / %d 圈）",
-                        scanned, reachedRing, totalRings)
-                        : String.format("（已采样 %d 个网格点，覆盖完整个范围）", scanned);
+                        ? Component.translatable("message.uselessthings.dualseed.covered_partial",
+                                scanned, reachedRing, totalRings).getString()
+                        : Component.translatable("message.uselessthings.dualseed.covered_full",
+                                scanned).getString();
                 String reason = timedOut
-                        ? String.format("搜索已达 %d 秒上限而提前结束%s，未找到该群系。请缩小半径重试。",
-                        MAX_SCAN_MILLIS / 1000, covered)
-                        : String.format(
-                        "在 %d 区块（≈%d 格）半径内没有找到该群系（%s 组）%s。可加大半径重试（上限 %d 区块）。",
-                        this.radius, this.radius * 16, groupLabel(this.groupA), covered,
-                        DualSeedCommand.MAX_RADIUS);
+                        ? Component.translatable("message.uselessthings.dualseed.biome_timeout",
+                                MAX_SCAN_MILLIS / 1000, covered).getString()
+                        : Component.translatable("message.uselessthings.dualseed.biome_not_found",
+                                this.radius, this.radius * 16, groupLabel(this.groupA), covered,
+                                DualSeedCommand.MAX_RADIUS).getString();
                 this.source.sendFailure(Component.literal(reason));
                 return;
             }
             DualSeedCommand.report(this.source, this.states, this.biomeId, this.origin,
-                    result.best, "群系");
-            this.source.sendSuccess(() -> Component.literal(String.format(
-                            "  搜索完成：采样 %d 个网格点，耗时 %.1f 秒",
-                            scanned, elapsed / 1000.0D))
+                    result.best,
+                    Component.translatable("message.uselessthings.dualseed.kind_biome").getString());
+            this.source.sendSuccess(() -> Component.translatable(
+                            "message.uselessthings.dualseed.biome_done",
+                            scanned, elapsed / 1000.0D)
                     .withStyle(ChatFormatting.DARK_GRAY), false);
         }
 
         private void postProgress(int scanned, int ring, int rings) {
-            this.post(() -> this.source.sendSuccess(() -> Component.literal(String.format(
-                            "  搜索中…… 已采样 %d 个网格点（第 %d / %d 圈）",
-                            scanned, ring, rings))
+            this.post(() -> this.source.sendSuccess(() -> Component.translatable(
+                            "message.uselessthings.dualseed.biome_progress",
+                            scanned, ring, rings)
                     .withStyle(ChatFormatting.DARK_GRAY), false));
         }
 

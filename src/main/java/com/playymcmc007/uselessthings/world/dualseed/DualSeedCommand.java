@@ -65,15 +65,17 @@ public final class DualSeedCommand {
     private static final int MAX_POI_RADIUS = 32;
 
     private static final SimpleCommandExceptionType NOT_DUAL_SEED = new SimpleCommandExceptionType(
-            Component.literal("当前世界不是「双种子世界预设」，/dualseed 只能在该预设下使用")
+            Component.translatable("message.uselessthings.dualseed.not_preset")
                     .withStyle(ChatFormatting.RED));
 
     private static final SimpleCommandExceptionType UNKNOWN_TARGET = new SimpleCommandExceptionType(
-            Component.literal("找不到指定的目标 ID").withStyle(ChatFormatting.RED));
+            Component.translatable("message.uselessthings.dualseed.unknown_target")
+                    .withStyle(ChatFormatting.RED));
 
     private static final com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType INTERNAL_ERROR =
             new com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType(
-                    (type, detail) -> Component.literal("查询执行失败（" + type + "）：" + detail)
+                    (type, detail) -> Component.translatable(
+                                    "message.uselessthings.dualseed.internal_error", type, detail)
                             .withStyle(ChatFormatting.RED));
 
     public static void onRegisterCommands(RegisterCommandsEvent event) {
@@ -97,14 +99,14 @@ public final class DualSeedCommand {
 
         RandomStates states = dual.requireStates();
         SeedPair pair = states.seedPair();
-        source.sendSuccess(() -> Component.literal("双种子世界").withStyle(ChatFormatting.WHITE), false);
-        source.sendSuccess(() -> Component.literal("  种子 A：" + pair.seedA()
-                + "   （" + pair.sourceA() + "）").withStyle(ChatFormatting.GREEN), false);
-        source.sendSuccess(() -> Component.literal("  种子 B：" + pair.seedB()
-                + "   （" + pair.sourceB() + "）").withStyle(ChatFormatting.GREEN), false);
-        source.sendSuccess(() -> Component.literal(
-                "  偶数区块用 A，奇数区块用 B；原版存档种子 " + dual.levelSeed() + " 仅作 A 的默认来源")
-                .withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(() -> Component.translatable("message.uselessthings.dualseed.seed_header")
+                .withStyle(ChatFormatting.WHITE), false);
+        source.sendSuccess(() -> Component.translatable("message.uselessthings.dualseed.seed_a",
+                pair.seedA(), pair.sourceA()).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable("message.uselessthings.dualseed.seed_b",
+                pair.seedB(), pair.sourceB()).withStyle(ChatFormatting.GREEN), false);
+        source.sendSuccess(() -> Component.translatable("message.uselessthings.dualseed.seed_note",
+                dual.levelSeed()).withStyle(ChatFormatting.GRAY), false);
         return (int) pair.seedA();
     }
 
@@ -183,7 +185,9 @@ public final class DualSeedCommand {
                 throw e;
             } catch (Throwable t) {
                 UselessThings.LOGGER.error("[DualSeed] 查询命令执行失败", t);
-                String detail = t.getMessage() == null ? "无详细信息" : t.getMessage();
+                String detail = t.getMessage() == null
+                        ? Component.translatable("message.uselessthings.dualseed.source_none").getString()
+                        : t.getMessage();
                 throw INTERNAL_ERROR.create(t.getClass().getSimpleName(), detail);
             }
         };
@@ -256,22 +260,24 @@ public final class DualSeedCommand {
             if (result.nearestUnverified != null) {
                 Hit far = result.nearestUnverified;
                 BlockPos p = far.pos();
-                MutableComponent tip = Component.literal("本半径内没有已落地的该结构。最近的要塞环位置：")
+                MutableComponent tip = Component.translatable(
+                                "message.uselessthings.dualseed.no_structure_nearby")
                         .append(coordinates(p, ChatFormatting.YELLOW))
-                        .append(Component.literal(String.format("（%.0f 格外，未校验）",
-                                Math.sqrt(origin.distSqr(p)))));
+                        .append(Component.translatable(
+                                "message.uselessthings.dualseed.far_unverified",
+                                Math.sqrt(origin.distSqr(p))));
                 source.sendSuccess(() -> tip.withStyle(ChatFormatting.YELLOW), false);
             }
-            source.sendFailure(Component.literal(String.format(
-                    "在 %d 区块半径内没有找到该结构（%s 组）。"
-                            + "该结构可能更远或尚未生成 —— 可加大半径重试（上限 %d）。",
-                    radius, groupA == null ? "A 与 B" : (groupA ? "A" : "B"), MAX_RADIUS)));
+            source.sendFailure(Component.translatable(
+                    "message.uselessthings.dualseed.structure_not_found",
+                    radius, groupLabel(groupA), MAX_RADIUS));
             return 0;
         }
 
         report(source, states,
                 target.unwrapKey().map(Object::toString).orElse(id.toString()),
-                origin, result.best, "结构");
+                origin, result.best,
+                Component.translatable("message.uselessthings.dualseed.kind_structure").getString());
         return 1;
     }
 
@@ -372,7 +378,7 @@ public final class DualSeedCommand {
 
         if (out.best == null && nearestOverall != null) {
             out.nearestUnverified = new Hit(rings.getLocatePos(nearestOverall), null,
-                    "最近的要塞环位置（在搜索半径之外，未校验）", nearestOverall);
+                    "message.uselessthings.dualseed.nearest_ring_outer", nearestOverall);
         }
     }
 
@@ -398,7 +404,7 @@ public final class DualSeedCommand {
 
         BlockPos locatePos = placement.getLocatePos(chunkPos);
         if (check == StructureCheckResult.START_PRESENT) {
-            return new Hit(locatePos, null, "已生成（引用已登记）", chunkPos);
+            return new Hit(locatePos, null, "message.uselessthings.dualseed.note_generated_ref", chunkPos);
         }
 
         // 需要读区块才能确认结构是否真的落地
@@ -407,12 +413,13 @@ public final class DualSeedCommand {
             StructureStart start = structureManager.getStartForStructure(
                     SectionPos.bottomOf(chunk), target.value(), chunk);
             if (start != null && start.isValid()) {
-                return new Hit(locatePos, start.getBoundingBox().getCenter(), "已生成", chunkPos);
+                return new Hit(locatePos, start.getBoundingBox().getCenter(),
+                        "message.uselessthings.dualseed.note_generated", chunkPos);
             }
         } catch (Exception e) {
             // 区块生成失败就当作尚未落地
         }
-        return new Hit(locatePos, null, "候选点（结构尚未落地）", chunkPos);
+        return new Hit(locatePos, null, "message.uselessthings.dualseed.note_candidate", chunkPos);
     }
 
     private static int queryBiome(CommandContext<CommandSourceStack> ctx,
@@ -477,7 +484,9 @@ public final class DualSeedCommand {
                         BlockPos pos = record.getPos();
                         boolean isA = Math.floorMod(cx + cz, 2) == 0;
                         result.offer(origin, new Hit(pos, null,
-                                isA ? "归属 A 组" : "归属 B 组", chunkPos));
+                                isA ? "message.uselessthings.dualseed.note_group_a"
+                                        : "message.uselessthings.dualseed.note_group_b",
+                                chunkPos));
                     }
                 } catch (Exception e) {
                 }
@@ -485,14 +494,14 @@ public final class DualSeedCommand {
         }
 
         if (result.best == null) {
-            source.sendFailure(Component.literal(String.format(
-                    "在 %d 区块半径内没有找到该 POI（%s 组）。"
-                            + "POI 只登记在已加载的区块里，先走过去让地形生成、或加大半径（上限 %d）再试。",
-                    radius, groupA == null ? "A 与 B" : (groupA ? "A" : "B"), MAX_POI_RADIUS)));
+            source.sendFailure(Component.translatable(
+                    "message.uselessthings.dualseed.poi_not_found",
+                    radius, groupLabel(groupA), MAX_POI_RADIUS));
             return 0;
         }
 
-        report(source, null, id.toString(), origin, result.best, "POI");
+        report(source, null, id.toString(), origin, result.best,
+                Component.translatable("message.uselessthings.dualseed.kind_poi").getString());
         return 1;
     }
 
@@ -515,21 +524,41 @@ public final class DualSeedCommand {
 
         MutableComponent line = Component.literal(kind + " " + id + "  |  ")
                 .append(coordinates(pos, ChatFormatting.GREEN))
-                .append(Component.literal(String.format(
-                        "  |  区块 [%d, %d] 归属 %s  |  距离 %.1f  |  %s",
-                        cx, cz, isA ? "A" : "B", Math.sqrt(origin.distSqr(pos)), hit.note())));
+                .append(Component.translatable("message.uselessthings.dualseed.report_line",
+                        cx, cz, isA ? "A" : "B", Math.sqrt(origin.distSqr(pos)), noteComponent(hit)));
         if (hit.anchor() != null && !hit.anchor().equals(pos)) {
-            line.append(Component.literal("  |  结构中心 "))
+            line.append(Component.translatable("message.uselessthings.dualseed.report_anchor"))
                     .append(coordinates(hit.anchor(), ChatFormatting.AQUA));
         }
 
         source.sendSuccess(() -> line.withStyle(ChatFormatting.GREEN), false);
         if (states != null) {
             SeedPair pair = states.seedPair();
-            String seeds = String.format("  生效种子：A=%d  B=%d  (%s)",
-                    pair.seedA(), pair.seedB(), pair.source());
-            source.sendSuccess(() -> Component.literal(seeds).withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(() -> Component.translatable(
+                            "message.uselessthings.dualseed.report_seeds",
+                            pair.seedA(), pair.seedB(), pair.source())
+                    .withStyle(ChatFormatting.GRAY), false);
         }
+    }
+
+    /**
+     * {@code Hit.note} 存的是语言 key；这里翻成 Component 供 %s 使用。
+     * <p>
+     * <b>不能直接把 Component 塞进 translatable 的 %s 参数</b>：
+     * Minecraft 对非 String/Number 的参数会走 {@code String.valueOf}，
+     * 结果输出成 {@code translation{key='...'}} 这种鬼东西。
+     * 所以这里先取当前语言的纯文本，再作为字符串传进去。
+     */
+    private static String noteComponent(Hit hit) {
+        return Component.translatable(hit.note()).getString();
+    }
+
+    /** A / B / A 与 B 的分组标签，供命令反馈文本使用。 */
+    private static String groupLabel(@Nullable Boolean groupA) {
+        if (groupA == null) {
+            return Component.translatable("message.uselessthings.dualseed.group_both").getString();
+        }
+        return groupA ? "A" : "B";
     }
 
     record Hit(BlockPos pos, @Nullable BlockPos anchor, String note, ChunkPos chunkPos) {

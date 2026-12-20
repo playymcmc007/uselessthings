@@ -32,6 +32,12 @@ public class ModItems {
     public static final RegistryObject<Item> ARCHITECTURAL_FLOWER = ITEMS.register("architectural_flower",
             () -> new BlockItem(ModBlocks.ARCHITECTURAL_FLOWER.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> PELICAN_BICYCLE = ITEMS.register("pelican_bicycle",
+            () -> new BlockItem(ModBlocks.PELICAN_BICYCLE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> GIANT_PELICAN_BICYCLE = ITEMS.register("giant_pelican_bicycle",
+            () -> new BlockItem(ModBlocks.GIANT_PELICAN_BICYCLE.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> RAINBOW_FLOOD_BUCKET = ITEMS.register("rainbow_flood_bucket",
             () -> new RainbowFloodBucketItem(ModFluids.RAINBOW_FLOOD, new Item.Properties()
                     .craftRemainder(Items.BUCKET)
@@ -52,8 +58,10 @@ public class ModItems {
                     if (stack.hasTag() && stack.getTag().contains("BoundTargetID")) {
                         int targetID = stack.getTag().getInt("BoundTargetID");
                         String targetName = stack.getTag().getString("BoundTargetName");
-                        tooltip.add(Component.literal("已绑定目标: " + targetName));
-                        tooltip.add(Component.literal("实体ID: " + targetID));
+                        tooltip.add(Component.translatable(
+                                "tooltip.uselessthings.hive_poker.bound_target", targetName));
+                        tooltip.add(Component.translatable(
+                                "tooltip.uselessthings.hive_poker.entity_id", targetID));
                     }
                     super.appendHoverText(stack, level, tooltip, flag);
                 }
@@ -171,7 +179,11 @@ public class ModItems {
             () -> new ExperienceStackedStaffItem(new Item.Properties().stacksTo(1).durability(100)));
     public static final RegistryObject<Item> TOUCH_OF_ZERO = ITEMS.register("touch_of_zero",
             TouchOfZeroItem::new);
-
+    // 矛盾之咒。CurseItem 是纯原版物品，不实现任何 Curios 接口；
+    // Curios 的装备规则由 CurseRule 承担，且只在存在 Curios 时才被反射加载，
+    // 所以这里可以安全地直接引用。缺前置时它就是一件没有效果的普通饰品。
+    public static final RegistryObject<Item> CONTRADICTION_CURSE = ITEMS.register("contradiction_curse",
+            com.playymcmc007.uselessthings.curse.CurseItem::new);
     public static final RegistryObject<ForgeSpawnEggItem> DEEPSEEK_SPAWN_EGG = ITEMS.register("deepseek_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.DEEPSEEK, 0x262C5C, 0x4A9AD8,
                     new Item.Properties()));
@@ -204,6 +216,8 @@ public class ModItems {
             event.accept(SUPER_CHUNK_BLOCK_TICKET.get());
             event.accept(SUPER_CHUNK_BLOCK_DIRECT.get());
             event.accept(EXPERIENCE_STACKED_BLOCK.get());
+            event.accept(PELICAN_BICYCLE.get());
+            event.accept(GIANT_PELICAN_BICYCLE.get());
         }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(VOID_CROWN.get());
@@ -220,6 +234,7 @@ public class ModItems {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS){
             event.accept(ILLUSION_PETAL.get());
             event.accept(SUPER_BONE_MEAL.get());
+            event.accept(CONTRADICTION_CURSE.get());
         }
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS){
             event.accept(DEEPSEEK_SPAWN_EGG.get());

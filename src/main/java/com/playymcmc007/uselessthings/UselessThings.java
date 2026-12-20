@@ -89,6 +89,8 @@ public class UselessThings {
         event.enqueueWork(() -> {
             TeleportPacket.register();
             ModWorldGenBootstrap.registerBiomes();
+            // 矛盾之咒：仅在存在 Curios API 时才把装备规则挂上去（内部走反射，缺前置安全跳过）
+            com.playymcmc007.uselessthings.curse.CurseRegistration.onCommonSetup(event);
         });
     }
 

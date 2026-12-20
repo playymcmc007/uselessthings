@@ -8,6 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -340,7 +341,8 @@ public class DualSeedChunkGenerator extends ChunkGenerator {
 
         RandomStates local = states(randomState);
         if (local == null) {
-            lines.add("DualSeed: 未初始化");
+            lines.add(Component.translatable(
+                    "message.uselessthings.dualseed.debug_uninitialised").getString());
         } else {
             SeedPair pair = local.seedPair();
             lines.add("DualSeed  A=" + SeedPair.shortSeed(pair.seedA())

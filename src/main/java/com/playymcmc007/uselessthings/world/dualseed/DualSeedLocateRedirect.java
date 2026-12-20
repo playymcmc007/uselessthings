@@ -60,25 +60,25 @@ public final class DualSeedLocateRedirect {
     }
 
     private static int unsupported(CommandSourceStack source, String kind, String printable) {
-        source.sendFailure(Component.literal(String.format(
-                        "双种子世界：原版 /locate 按单一存档种子做全局查询，结果不可用，已拦截。"
-                                + "但 %s 是标签（%s），/dualseed %s 只接受具体 ID —— 请指定其中一个再试。",
-                        kind, printable, kind))
+        source.sendFailure(Component.translatable(
+                        "message.uselessthings.dualseed.locate_tag_unsupported",
+                        kind, printable, kind)
                 .withStyle(ChatFormatting.YELLOW));
         return 0;
     }
 
     private static int redirect(CommandSourceStack source, String command) {
-        source.sendSuccess(() -> Component.literal(
-                        "双种子世界：原版 /locate 按单一存档种子查询，在逐区块双种子世界里不成立，已转发到 /"
-                                + command)
+        source.sendSuccess(() -> Component.translatable(
+                        "message.uselessthings.dualseed.locate_redirected", command)
                 .withStyle(ChatFormatting.YELLOW), false);
         try {
             source.getServer().getCommands().performPrefixedCommand(source, command);
             return 1;
         } catch (Exception e) {
             UselessThings.LOGGER.error("[DualSeed] 转发 /{} 失败", command, e);
-            source.sendFailure(Component.literal("转发到 /" + command + " 失败：" + e));
+            source.sendFailure(Component.translatable(
+                    "message.uselessthings.dualseed.locate_redirect_failed",
+                    command, String.valueOf(e)));
             return 0;
         }
     }
