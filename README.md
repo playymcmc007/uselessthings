@@ -27,7 +27,10 @@ Minecraft模组，版本1.20.1（forge）java 21
 * 似乎是能秒杀无尽套装实际上遇到终极骷髅就会闪退的秒杀工具
 * 全新地形：裂谷平原（用乱七八糟的噪音生成的超丑地形）
 * 生成世界类型：双重种子，在一个世界里使用两个种子棋盘格生存！
-* DeepSeek自己操作Blockbench做出来的DeepSeek娘
+* DeepSeek自己操作Blockbench做出来的DeepSeek娘（含大小两款）
+* 奇怪的诅咒戒指，MC的M不发音
+* DeepSeek自己做的建筑物
+* DeepSeek自己做的鹈鹕测试（含大小两种）
 由于是半成品，还没定好究竟用MIT还是CC4.0或者干脆不设协议？所以暂时不打算添加协议文件，只做保留用
 
 （备注：DeepSeek娘模型文件基于CC BY-NC-SA 4.0协议进行开源，原形象设计者B站“ZipZipPipe”，Q版形象设计者B站“这个刀子真甜” ）
